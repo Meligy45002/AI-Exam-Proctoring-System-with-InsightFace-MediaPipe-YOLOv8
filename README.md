@@ -1,217 +1,134 @@
-# 🎓 AI Exam Proctoring System
+# AI Exam Proctoring System
 
-**Team:** Ahmed Mohamed Ezzat · Ahmed Mousa Mousa · Ahmed Ahmed Salah · Ahmed Ehab Kandeel · Ahmed Mohamed El Sayed
+**Real-time online-exam monitoring with computer vision — identity verification, gaze and head-pose tracking, object detection and a supervisor dashboard.**
+
+[Project page](https://meligy45002.github.io/AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8/) · [Requirements](requirements.txt)
+
+A real-time AI system that monitors online exams using three complementary computer-vision models and logs every violation as reviewable evidence:
+
+- **Identity verification** — InsightFace (`buffalo_s`) face embeddings, with an OpenCV Haar Cascade fallback if InsightFace cannot be installed
+- **Gaze & head pose** — MediaPipe Face Mesh (468 landmarks) for head yaw / pitch; OpenCV eye-detection fallback
+- **Object detection** — YOLOv8n (COCO classes: person, cell phone, laptop), with MobileNet-SSD fallback
+- **Live supervisor dashboard** — Streamlit UI with live webcam monitoring, alerts, student registration, session reports and CSV export
+- **Lightweight CLI** — `proctor_cli.py` for headless proctoring or recording output video
+
+> **Team project (5 members).** Roles: Ahmed Mohamed Ezzat (Project Lead, Face Recognition), Ahmed Mousa Mousa (Gaze Tracking & MediaPipe), Ahmed Ahmed Salah (Object Detection & YOLO), Ahmed Ehab Kandeel (Streamlit Dashboard & UI), Ahmed Mohamed El Sayed (Data Pipeline & Reporting).
 
 ---
 
-## 📋 Project Overview
+## Architecture
 
-A real-time AI system that monitors online exams using computer vision. It:
-- Verifies student identity via **face recognition** (InsightFace)
-- Tracks **gaze direction & head pose** (MediaPipe)
-- Detects **mobile phones, laptops, and multiple persons** (YOLOv8 / COCO)
-- Displays live alerts on a **Streamlit dashboard**
-- Logs all violations to JSON and CSV for review
-
----
-
-## 🏗️ Project Structure
-
+```mermaid
+flowchart LR
+    CAM["Webcam frame"] --> FD["Face detection & identity<br/>InsightFace · Haar fallback"]
+    CAM --> GZ["Gaze & head pose<br/>MediaPipe Face Mesh"]
+    CAM --> OD["Object detection<br/>YOLOv8n · MobileNet-SSD fallback"]
+    FD --> AN["Violation Analyzer<br/>sensitivity, cooldown, severity"]
+    GZ --> AN
+    OD --> AN
+    AN --> UI["Streamlit dashboard<br/>live alerts · tabs"]
+    AN --> LOG["Evidence logs<br/>JSON + CSV · screenshots"]
+    UI --> LOG
 ```
-exam_proctoring/
-├── app.py                  # Streamlit dashboard (main UI)
-├── proctoring_engine.py    # Core AI engine (all detection modules)
-├── proctor_cli.py          # CLI proctoring (no UI needed)
-├── register_student.py     # Student registration script
-├── requirements.txt        # Python dependencies
-├── README.md
-└── data/
-    ├── registered_faces/   # Student face images
-    │   └── Name_ID/        # Per-student folder
-    ├── screenshots/        # Auto-saved violation screenshots
-    └── violation_log.json  # Violation history
+
+## Violation types
+
+| Violation | Severity | Trigger |
+| --- | --- | --- |
+| Multiple persons detected | CRITICAL | More than one face / person in frame |
+| Phone detected | CRITICAL | Mobile phone in frame |
+| Identity mismatch | CRITICAL | Unregistered or different person |
+| Student not visible | HIGH | No face in frame |
+| Looking away (left / right) | HIGH | Head yaw beyond ±20° |
+| Laptop detected | HIGH | Laptop in frame |
+| Looking away (up / down) | MEDIUM | Head pitch beyond ±15° |
+
+Alerts are debounced by a configurable **sensitivity** (consecutive frames, default 7) and a per-type **cooldown** (default 5 s). Thresholds live in the Streamlit sidebar or CLI flags.
+
+## Tech stack
+
+`Python` · `OpenCV` · `InsightFace` · `onnxruntime` · `MediaPipe` · `Ultralytics YOLOv8` · `Streamlit` · `Pandas` · `Matplotlib` · `Pillow`
+
+## Project structure
+
+```text
+app.py                  Streamlit dashboard (live proctoring, registration, report, settings)
+proctoring_engine.py    Core engine: FaceDetector, GazeTracker, ObjectDetector, ViolationAnalyzer
+proctor_cli.py          Headless CLI proctoring and optional MP4 recording
+register_student.py     Student face registration from webcam or uploaded photo
+noise_test.py / noise_test_page.py   Audio/noise prototypes
+requirements.txt        Python dependencies
 ```
 
----
+## Getting started
 
-## ⚙️ Installation
-
-### 1. Clone / download the project
+**Requirements:** Python 3.10+, a webcam, and a C++ compiler if installing InsightFace on Windows.
 
 ```bash
-cd exam_proctoring
-```
-
-### 2. Create virtual environment (recommended)
-
-```bash
+git clone https://github.com/Meligy45002/AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8.git
+cd AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8
 python -m venv venv
-source venv/bin/activate        # Linux/Mac
-venv\Scripts\activate.bat       # Windows
-```
-
-### 3. Install dependencies
-
-```bash
+# Windows: venv\Scripts\activate   |   macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-> **Note:** InsightFace requires a C++ compiler on Windows. If it fails, the system automatically falls back to OpenCV Haar Cascades for face detection.
-
-### 4. Create data directories
-
-```bash
 mkdir -p data/registered_faces data/screenshots
 ```
 
----
+Models download automatically on first run: InsightFace `buffalo_s` (~30 MB) and `yolov8n.pt` (~6 MB, saved under `models/`).
 
-## 🚀 Usage
-
-### Option A: Streamlit Dashboard (recommended)
+### Register students
 
 ```bash
-streamlit run app.py
-```
-
-Open your browser at `http://localhost:8501`
-
-**Dashboard Tabs:**
-| Tab | Description |
-|-----|-------------|
-| 📹 Live Proctoring | Real-time webcam monitoring with live alerts |
-| 👤 Student Registration | Register student faces via webcam or upload |
-| 📊 Exam Report | View violation history, charts, export CSV |
-| ⚙️ Settings | Configure thresholds, notifications, etc. |
-
----
-
-### Option B: CLI Mode (lightweight)
-
-```bash
-# Basic usage
-python proctor_cli.py
-
-# With student name
-python proctor_cli.py --student "Ahmed Mohamed"
-
-# Custom sensitivity and disable phone detection
-python proctor_cli.py --student "Ahmed" --sensitivity 8 --no-phone
-
-# Record output video
-python proctor_cli.py --output recording.mp4 --show-fps
-```
-
----
-
-### Register Students (CLI)
-
-```bash
-# Capture from webcam (press SPACE to take each photo)
 python register_student.py --name "Ahmed Mohamed" --id "20210001"
-
-# Upload existing photo
 python register_student.py --name "Sara Khaled" --id "20210002" --upload photo.jpg
-
-# Capture 10 photos for better accuracy
-python register_student.py --name "Omar Hassan" --id "20210003" --photos 10
 ```
 
----
+### Run the dashboard (recommended)
 
-## 🤖 AI Models
-
-| Module | Model | Purpose | Fallback |
-|--------|-------|---------|----------|
-| Face Detection | InsightFace (buffalo_s) | Detect & recognize faces | OpenCV Haar Cascade |
-| Gaze Tracking | MediaPipe Face Mesh (468 landmarks) | Head pose + eye direction | OpenCV eye detection |
-| Object Detection | YOLOv8n (COCO-trained) | Phone, laptop, multi-person | MobileNet-SSD |
-
-### Model Downloads
-
-Models download automatically on first run:
-- **InsightFace:** Downloads `buffalo_s` pack (~30MB) to `~/.insightface/`
-- **YOLOv8n:** Downloads `yolov8n.pt` (~6MB) to `models/`
-
----
-
-## 🚨 Violation Types
-
-| Violation | Severity | Trigger |
-|-----------|----------|---------|
-| Multiple Persons Detected | CRITICAL | >1 face/person in frame |
-| Phone Detected | CRITICAL | Mobile phone in frame |
-| Identity Mismatch | CRITICAL | Unregistered person |
-| Student Not Visible | HIGH | No face in frame |
-| Looking Away (Left/Right) | HIGH | Head yaw > 20° |
-| Looking Away (Up/Down) | MEDIUM | Head pitch > 15° |
-| Laptop Detected | HIGH | Laptop in frame |
-
----
-
-## ⚙️ Configuration
-
-Edit settings in the Streamlit sidebar or pass as CLI args:
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `sensitivity` | 7 | Frames before gaze alert triggers (1=instant, 10=slow) |
-| `recognition_threshold` | 0.6 | Face match confidence (0–1, lower=strict) |
-| `gaze_threshold_h` | 20° | Horizontal head rotation before alert |
-| `gaze_threshold_v` | 15° | Vertical head tilt before alert |
-| `alert_cooldown` | 5s | Min seconds between same alert type |
-
----
-
-## 📊 Dataset
-
-- **COCO Dataset** — Used for object detection (person: class 0, cell phone: class 67, laptop: class 63)
-- **Custom Face Dataset** — Student faces captured during registration stored in `data/registered_faces/`
-
----
-
-## 🔧 Troubleshooting
-
-**Camera not detected:**
 ```bash
-# Test camera
-python -c "import cv2; print(cv2.VideoCapture(0).isOpened())"
+streamlit run app.py     # http://localhost:8501
 ```
 
-**InsightFace install fails (Windows):**
+| Tab | Purpose |
+| --- | --- |
+| Live Proctoring | Real-time webcam monitoring with live alerts |
+| Student Registration | Register faces via webcam or upload |
+| Exam Report | Violation history, charts and CSV export |
+| Settings | Thresholds, sensitivity, alert options |
+
+### Run the CLI
+
 ```bash
-pip install insightface --no-build-isolation
-# Or use conda: conda install -c conda-forge insightface
+python proctor_cli.py --student "Ahmed Mohamed"
+python proctor_cli.py --sensitivity 8 --no-phone --output recording.mp4 --show-fps
 ```
 
-**MediaPipe fails:**
-```bash
-pip install mediapipe --upgrade
-```
+## Outputs
 
-**Low FPS:**
-- Reduce camera resolution in Settings → 640×480
-- Disable phone detection if not needed (`--no-phone`)
-- Object detection runs every 3rd frame by default
+- `data/violation_log.json` — structured violation records (time, type, severity, student, confidence)
+- **Exam Report → Download Report (CSV)** — time, violation type, severity, student name, confidence score
+- `data/screenshots/` — evidence snapshots for flagged frames
+- `data/registered_faces/<Name_ID>/` — enrolled student face images
 
----
+## Limitations
 
-## 📝 Report Export
+- I am reporting this as a prototype: there is **no labelled evaluation set or accuracy benchmark** in the repository yet. Thresholds (yaw/pitch, sensitivity, recognition confidence) are defaults and need calibration per room, camera and lighting.
+- Looking-away and object detection are frame-based and can be confused by lighting, occlusions, glasses or background posters; a human supervisor should review alerts before acting on them.
+- The Streamlit app and the engine have not been packaged with automated tests yet.
+- Audio/noise prototypes (`noise_test.py`) are exploratory and not part of the core Streamlit flow.
 
-After a session, go to **📊 Exam Report** tab and click **⬇️ Download Report (CSV)**.
+## Ethics & privacy
 
-The CSV includes: time, violation type, severity, student name, confidence score.
+This kind of system processes **biometric data (face embeddings) and exam video**, so it should only be used with informed consent, a lawful basis, clear retention rules and human oversight. The repository's `.gitignore` keeps registered faces, screenshots and logs out of version control — treat them as sensitive personal data. Automated flags are **signals for a human reviewer, not proof of misconduct**, and should never be the sole basis for academic penalties.
 
-Violations are also auto-saved to `data/violation_log.json`.
+## Troubleshooting
 
----
+| Problem | Fix |
+| --- | --- |
+| InsightFace install fails (Windows) | `pip install insightface --no-build-isolation`, or use conda-forge; the engine falls back to Haar cascades |
+| MediaPipe issues | `pip install mediapipe --upgrade` |
+| Low FPS | Lower camera resolution to 640×480, disable phone detection (`--no-phone`); object detection already runs every 3rd frame |
+| Camera not detected | `python -c "import cv2; print(cv2.VideoCapture(0).isOpened())"` |
 
-## 👥 Team
+## License
 
-| Name | Role |
-|------|------|
-| Ahmed Mohamed Ezzat | Project Lead, Face Recognition |
-| Ahmed Mousa Mousa | Gaze Tracking & MediaPipe |
-| Ahmed Ahmed Salah | Object Detection & YOLO |
-| Ahmed Ehab Kandeel | Streamlit Dashboard & UI |
-| Ahmed Mohamed El Sayed | Data Pipeline & Reporting |
+[MIT](LICENSE)

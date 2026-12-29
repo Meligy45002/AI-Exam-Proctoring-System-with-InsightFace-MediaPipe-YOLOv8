@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Environment
+.env
+.env.*
+
+# Captured proctoring data (biometrics, screenshots, logs)
+data/registered_faces/
+data/screenshots/
+data/violation_log.json
+data/*.csv
+models/*.pt
+models/*.onnx
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
