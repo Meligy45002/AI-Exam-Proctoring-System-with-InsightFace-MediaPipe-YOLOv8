@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Exam Proctoring System — Ahmed Mohamed Ezzat</title>
+<meta name="description" content="Real-time computer-vision exam proctoring: InsightFace, MediaPipe, YOLOv8 and a Streamlit supervisor dashboard.">
+<meta property="og:title" content="AI Exam Proctoring System — Ahmed Mohamed Ezzat">
+<meta property="og:description" content="Real-time computer-vision exam proctoring: InsightFace, MediaPipe, YOLOv8 and a Streamlit supervisor dashboard.">
+<meta property="og:type" content="website">
+<style>:root{--accent:#e11d48}
+:root{--ink:#0b1220;--muted:#556075;--line:#e3e8f0;--bg:#ffffff;--soft:#f5f7fb;--accent:#2563eb;--accent-ink:#1d4ed8;--radius:16px;--max:1080px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-weight:700;color:var(--ink);letter-spacing:-.01em;font-size:15px}
+.brand span{color:var(--accent)}
+.nav nav{display:flex;gap:20px;font-size:14px}
+.nav nav a{color:var(--muted)} .nav nav a:hover{color:var(--ink)}
+.hero{position:relative;padding:76px 0 56px;border-bottom:1px solid var(--line);background:
+ radial-gradient(900px 380px at 8% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+ radial-gradient(700px 300px at 95% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%)}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);background:color-mix(in srgb, var(--accent) 11%, white);border:1px solid color-mix(in srgb, var(--accent) 25%, white);padding:5px 12px;border-radius:999px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.06;letter-spacing:-.03em;margin:20px 0 16px;font-weight:800;max-width:900px}
+.lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:790px;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 40px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:14.5px;border:1px solid var(--line);color:var(--ink);background:#fff;transition:transform .12s ease, box-shadow .12s ease}
+.btn:hover{text-decoration:none;transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,23,42,.08)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.primary:hover{background:#1e293b}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:920px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stat b{display:block;font-size:25px;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:500}
+section.block{padding:64px 0;border-bottom:1px solid var(--line)}
+section.block.alt{background:var(--soft)}
+.kicker{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 8px}
+h2{font-size:clamp(24px,3.2vw,34px);letter-spacing:-.025em;line-height:1.15;margin:0 0 12px;font-weight:800}
+.sub{color:var(--muted);max-width:760px;margin:0 0 30px;font-size:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 22px 20px}
+.card h3{font-size:16.5px;margin:0 0 6px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb, var(--accent) 12%, white);color:var(--accent-ink);font-weight:700;font-size:13px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#334155}
+.alt .chips li{background:#fff}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.gallery figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gallery img{display:block;width:100%;height:auto;background:#fff}
+.gallery figcaption{font-size:12.5px;color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+pre{background:#0b1220;color:#e2e8f0;border-radius:14px;padding:20px 22px;overflow:auto;font-size:13.5px;line-height:1.65;margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+p code,li code{background:#eef2f7;padding:2px 6px;border-radius:6px;color:#0f172a}
+.note{border-left:3px solid var(--accent);background:color-mix(in srgb, var(--accent) 7%, white);border-radius:0 12px 12px 0;padding:16px 20px;color:#334155;font-size:14.5px}
+.note strong{color:var(--ink)}
+.demo{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 14px 40px rgba(15,23,42,.06)}
+.demo h3{margin:0 0 4px;font-size:18px}
+.demo .hint{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+label.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:#334155}
+label.field span{display:flex;justify-content:space-between;font-weight:500;color:var(--muted)}
+input[type=range]{accent-color:var(--accent);width:100%}
+select,input[type=number]{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.result{margin-top:18px;padding:18px 20px;border-radius:14px;background:var(--soft);border:1px solid var(--line);min-height:76px}
+.result .big{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0 0 2px}
+.result p{margin:0;color:var(--muted);font-size:14px}
+.bar{height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:8px 0 2px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pills{display:inline-flex;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--soft);gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.pills button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.pills button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.1)}
+table.simple{width:100%;border-collapse:collapse;font-size:14px}
+table.simple th,table.simple td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+table.simple th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+footer{padding:34px 0;color:var(--muted);font-size:13.5px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+footer a{color:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--muted);margin-right:6px}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="https://meligy45002.github.io/">Ahmed Mohamed Ezzat<span>.</span></a>
+<nav><a href="#demo">Demo</a><a href="https://github.com/Meligy45002/AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8">Source</a><a href="https://meligy45002.github.io/">Portfolio</a></nav></div></header>
+<main>
+<section class="hero"><div class="wrap">
+<span class="eyebrow">Computer Vision · Real-time monitoring</span>
+<h1>AI Exam Proctoring System</h1>
+<p class="lede">A real-time online-exam proctoring prototype that combines <strong>face verification</strong>, <strong>gaze &amp; head-pose tracking</strong> and <strong>object detection</strong> with a live supervisor dashboard, evidence screenshots and exportable violation logs.</p>
+<div class="cta"><a class="btn primary" href="#demo">See how it works</a><a class="btn" href="https://github.com/Meligy45002/AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8">View source on GitHub</a></div>
+<div class="stats"><div class="stat"><b>3</b><span>computer-vision models in one pipeline</span></div><div class="stat"><b>7</b><span>tracked violation types with severity</span></div><div class="stat"><b>5</b><span>team members — project lead on face recognition</span></div><div class="stat"><b>2</b><span>run modes: Streamlit dashboard &amp; CLI</span></div></div>
+</div></section>
+<section class="block alt" id="demo"><div class="wrap"><p class="kicker">Capabilities</p><h2>What the system monitors</h2><div class="grid c3"><div class="card"><h3>Identity verification</h3><p>InsightFace buffalo_s embeddings confirm the visible face matches the registered student; falls back to OpenCV Haar cascades if InsightFace is unavailable.</p></div><div class="card"><h3>Gaze &amp; head pose</h3><p>MediaPipe Face Mesh tracks head yaw and pitch to flag looking away left/right (HIGH) or up/down (MEDIUM).</p></div><div class="card"><h3>Object detection</h3><p>YOLOv8n detects cell phones, laptops and multiple persons in frame, with a MobileNet-SSD fallback.</p></div><div class="card"><h3>Live supervisor dashboard</h3><p>Streamlit tabs for live proctoring, student registration, exam reports with charts and settings.</p></div><div class="card"><h3>Evidence &amp; reports</h3><p>Alerts are debounced by sensitivity and cooldown, screenshots are saved, and violations are logged to JSON and exportable CSV.</p></div><div class="card"><h3>Headless CLI</h3><p>proctor_cli.py runs without the UI and can record an annotated output video.</p></div></div></div></section>
+<section class="block"><div class="wrap"><p class="kicker">Architecture</p><h2>From webcam frame to reviewable evidence</h2><div class="grid c2"><div class="card"><span class="num">1</span><h3>Capture</h3><p>Each webcam frame is passed to the face, gaze and object modules.</p></div><div class="card"><span class="num">2</span><h3>Detect</h3><p>FaceDetector verifies identity, GazeTracker estimates head orientation and ObjectDetector finds restricted objects.</p></div><div class="card"><span class="num">3</span><h3>Analyze</h3><p>ViolationAnalyzer applies per-type sensitivity buffers and cooldowns, assigning LOW → CRITICAL severities.</p></div><div class="card"><span class="num">4</span><h3>Report</h3><p>The dashboard shows live alerts; evidence is written to data/violation_log.json, screenshots and CSV export.</p></div></div></div></section>
+<section class="block alt"><div class="wrap"><p class="kicker">Responsible use</p><h2>Prototype with no accuracy benchmark yet</h2><div class="note">There is <strong>no labelled evaluation set or accuracy benchmark</strong> in the repository at the time of writing, and the system has no automated tests yet — thresholds are defaults that need calibration per room, camera and lighting. Face embeddings and exam video are <strong>sensitive biometric data</strong>: use only with consent, retention rules and human oversight. Automated flags are signals for a reviewer, not proof of misconduct.</div></div></section>
+<section class="block"><div class="wrap"><p class="kicker">Tech stack</p><h2>Built with</h2><ul class="chips"><li>Python</li><li>OpenCV</li><li>InsightFace</li><li>onnxruntime</li><li>MediaPipe</li><li>Ultralytics YOLOv8</li><li>Streamlit</li><li>Pandas</li><li>Matplotlib</li><li>Pillow</li></ul></div></section>
+<section class="block alt"><div class="wrap"><p class="kicker">Run locally</p><h2>Quick start</h2><p class="sub">Requires Python 3.10+ and a webcam; InsightFace on Windows needs a C++ compiler.</p><pre><code>git clone https://github.com/Meligy45002/AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8.git
+cd AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8
+pip install -r requirements.txt
+mkdir -p data/registered_faces data/screenshots
+python register_student.py --name &quot;Ahmed Mohamed&quot; --id &quot;20210001&quot;
+streamlit run app.py                                  # dashboard at http://localhost:8501
+python proctor_cli.py --student &quot;Ahmed&quot; --show-fps  # or run headless</code></pre></div></section>
+<section class="block"><div class="wrap"><p class="kicker">Team</p><h2>Built by a five-person team</h2><div class="grid c3"><div class="card"><h3>Ahmed Mohamed Ezzat</h3><p>Project Lead · Face Recognition</p></div><div class="card"><h3>Ahmed Mousa Mousa</h3><p>Gaze Tracking &amp; MediaPipe</p></div><div class="card"><h3>Ahmed Ahmed Salah</h3><p>Object Detection &amp; YOLO</p></div><div class="card"><h3>Ahmed Ehab Kandeel</h3><p>Streamlit Dashboard &amp; UI</p></div><div class="card"><h3>Ahmed Mohamed El Sayed</h3><p>Data Pipeline &amp; Reporting</p></div></div></div></section>
+</main>
+<footer><div class="wrap"><span>Built by Ahmed Mohamed Ezzat · <a href="https://meligy45002.github.io/">Portfolio</a></span><span><a href="https://github.com/Meligy45002/AI-Exam-Proctoring-System-with-InsightFace-MediaPipe-YOLOv8">Source on GitHub</a></span></div></footer>
+
+</body>
+</html>
